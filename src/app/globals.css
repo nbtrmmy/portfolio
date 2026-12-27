@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --paper: #fafafa;
+  --ink: #0a0a0a;
+  --soft: #5c5c5c;
+  --line: #dedede;
+  --accent: #0047ff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0a0a0a;
+  --ink: #f2f2f2;
+  --soft: #9b9b9b;
+  --line: #262626;
+  --accent: #5b86ff;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-sans:
+    var(--font-inter), "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-mono:
+    var(--font-plex), ui-monospace, "Hiragino Sans", "Noto Sans JP", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Japanese: break between phrases, not inside words. */
+  :lang(ja) {
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Blueprint grid: 12 columns, drawn as hairlines behind the hero. */
+@utility blueprint {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(100% / var(--grid-columns, 12)) 100%,
+    100% 4.5rem;
+}
