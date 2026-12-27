@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { type Media, ui } from "@/data/portfolioData";
 import { usePreferences } from "./Preferences";
@@ -9,7 +10,10 @@ type Props = Media & {
   controls?: boolean;
 };
 
-/** 16:9 loop. Shows a blueprint-style frame when there is no video. */
+/**
+ * 16:9 loop, or a still when there is only a poster. Shows a blueprint-style
+ * frame when there is neither.
+ */
 export function MediaFrame({ video, poster, controls = false }: Props) {
   const { t } = usePreferences();
   const ref = useRef<HTMLVideoElement>(null);
@@ -29,6 +33,25 @@ export function MediaFrame({ video, poster, controls = false }: Props) {
       });
     }
   }, []);
+
+  if (!video && poster) {
+    return (
+      <div className="relative aspect-video w-full bg-line">
+        {/* The title next to it already names the work. */}
+        <Image
+          src={poster}
+          alt=""
+          fill
+          sizes={
+            controls
+              ? "(min-width: 896px) 56rem, 100vw"
+              : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          }
+          className="object-cover"
+        />
+      </div>
+    );
+  }
 
   if (!video || failed) {
     return (

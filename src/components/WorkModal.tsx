@@ -2,14 +2,20 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { type Localized, ui, type Work } from "@/data/portfolioData";
+import {
+  type Experiment,
+  type Localized,
+  ui,
+  type Work,
+} from "@/data/portfolioData";
 import { MediaFrame } from "./MediaFrame";
 import { usePreferences } from "./Preferences";
 import { Tags } from "./Tags";
 import { WorkLinks } from "./WorkLinks";
 
-type Props = { work: Work | null; onClose: () => void };
+type Props = { work: Work | Experiment | null; onClose: () => void };
 
 export function WorkModal({ work, onClose }: Props) {
   const { t } = usePreferences();
@@ -78,42 +84,84 @@ export function WorkModal({ work, onClose }: Props) {
             <MediaFrame key={work.id} {...work.media} controls />
             <div className="grid gap-8 border-line border-t px-4 py-8 sm:px-6 md:grid-cols-[14rem_1fr] md:gap-10">
               <div className="flex flex-col gap-6 text-sm">
-                <div>
-                  <h3 className="mb-1 font-medium">{t(ui.role)}</h3>
-                  <p className="text-soft leading-relaxed">{t(work.role)}</p>
-                  <p className="text-soft leading-relaxed">{t(work.team)}</p>
-                </div>
-                {work.award && (
-                  <div>
-                    <h3 className="mb-1 font-medium">{t(ui.award)}</h3>
-                    <p className="text-soft leading-relaxed">{t(work.award)}</p>
-                  </div>
-                )}
+                {"detail" in work && <Credits work={work} />}
                 <Tags tags={work.tags} />
                 <WorkLinks links={work.links} />
               </div>
               <div className="flex max-w-[62ch] flex-col gap-8">
-                <Block title={ui.background}>
-                  <p>{t(work.detail.background)}</p>
-                </Block>
-                <Block title={ui.approach}>
-                  <p>{t(work.detail.approach)}</p>
-                </Block>
-                <Block title={ui.architecture}>
-                  <ol className="border-line border-t">
-                    {work.detail.architecture.map((step) => (
-                      <li key={step.en} className="border-line border-b py-2.5">
-                        {t(step)}
-                      </li>
-                    ))}
-                  </ol>
-                </Block>
+                {"detail" in work ? (
+                  <CaseStudy work={work} />
+                ) : (
+                  work.sections.map((section) => (
+                    <Block key={section.title.en} title={section.title}>
+                      <p>{t(section.body)}</p>
+                    </Block>
+                  ))
+                )}
               </div>
             </div>
+            {"pictures" in work &&
+              work.pictures?.map((picture) => (
+                <div
+                  key={picture.src}
+                  className="border-line border-t bg-white"
+                >
+                  <Image
+                    src={picture.src}
+                    alt={t(picture.alt)}
+                    width={picture.width}
+                    height={picture.height}
+                    sizes="(min-width: 640px) 36rem, 100vw"
+                    className="mx-auto h-auto w-full max-w-xl"
+                  />
+                </div>
+              ))}
           </motion.div>
         )}
       </AnimatePresence>
     </dialog>
+  );
+}
+
+function Credits({ work }: { work: Work }) {
+  const { t } = usePreferences();
+  return (
+    <>
+      <div>
+        <h3 className="mb-1 font-medium">{t(ui.role)}</h3>
+        <p className="text-soft leading-relaxed">{t(work.role)}</p>
+        <p className="text-soft leading-relaxed">{t(work.team)}</p>
+      </div>
+      {work.award && (
+        <div>
+          <h3 className="mb-1 font-medium">{t(ui.award)}</h3>
+          <p className="text-soft leading-relaxed">{t(work.award)}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CaseStudy({ work }: { work: Work }) {
+  const { t } = usePreferences();
+  return (
+    <>
+      <Block title={ui.background}>
+        <p>{t(work.detail.background)}</p>
+      </Block>
+      <Block title={ui.approach}>
+        <p>{t(work.detail.approach)}</p>
+      </Block>
+      <Block title={ui.architecture}>
+        <ol className="border-line border-t">
+          {work.detail.architecture.map((step) => (
+            <li key={step.en} className="border-line border-b py-2.5">
+              {t(step)}
+            </li>
+          ))}
+        </ol>
+      </Block>
+    </>
   );
 }
 

@@ -3,8 +3,8 @@
  *
  * - Add a work: add one object to `works`. Card, tags, modal and both
  *   languages update on their own.
- * - Add an experiment: add one object to `experiments`. The Playground
- *   section stays hidden while the array is empty.
+ * - Add a smaller work: add one object to `experiments`. The section stays
+ *   hidden while the array is empty.
  * - Media files go in `public/media/`.
  */
 
@@ -14,7 +14,7 @@ export type Localized = Record<Locale, string>;
 export type Media = {
   /** 16:9 loop, e.g. "/media/Inex.mp4". Leave out to show the placeholder. */
   video?: string;
-  /** Still image shown before the video loads. */
+  /** Still image shown before the video loads, or on its own without one. */
   poster?: string;
 };
 
@@ -38,13 +38,31 @@ export type Work = {
   };
 };
 
+export type Section = { title: Localized; body: Localized };
+
+export type Picture = {
+  src: string;
+  width: number;
+  height: number;
+  alt: Localized;
+};
+
 export type Experiment = {
   id: string;
   title: Localized;
-  tools: string[];
+  year: string;
+  tags: string[];
   note: Localized;
   media: Media;
+  links: WorkLink[];
+  /** Text blocks in the modal, in order. */
+  sections: Section[];
+  /** Extra stills at the end of the modal. */
+  pictures?: Picture[];
 };
+
+const concept: Localized = { en: "Concept", ja: "コンセプト" };
+const highlights: Localized = { en: "Highlights", ja: "工夫した点" };
 
 const same = (text: string): Localized => ({ en: text, ja: text });
 
@@ -210,12 +228,219 @@ export const works: Work[] = [
   },
 ];
 
-/** Playground section. Hidden while this is empty. */
-export const experiments: Experiment[] = [];
+/** Smaller works. Hidden while this is empty. */
+export const experiments: Experiment[] = [
+  {
+    id: "pokemon-type-matchup",
+    title: same("Pokémon Type Matchup"),
+    year: "2026",
+    tags: ["React", "TypeScript", "Motion"],
+    note: {
+      en: "Pick the opponent's types and see which attacks work best.",
+      ja: "相手のタイプを選ぶと、効果的な攻撃がすぐにわかるアプリ。",
+    },
+    media: { video: "/media/Pokemon.mp4", poster: "/media/Pokemon.jpg" },
+    links: [
+      { label: liveDemo, href: "https://pokemon-type-matchup-one.vercel.app" },
+    ],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "In a battle there is no time to read a type chart. Choose one or two types, and the best attacks come up straight away.",
+          ja: "対戦中に、相性表をじっくり見る時間はない。相手のタイプを1つか2つ選ぶだけで、有効な攻撃がすぐに出てくる。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "Results are grouped by strength, from 4x down to 0x, so the best choice is always at the top. Types animate as you select them, and the app works in English, Chinese and Japanese.",
+          ja: "結果は4倍から0倍まで効果の大きい順に並び、いちばん良い選択肢がいつも上に来る。選んだタイプはなめらかに動き、英語・中国語・日本語に対応している。",
+        },
+      },
+    ],
+  },
+  {
+    id: "integlish",
+    title: same("Integlish"),
+    year: "2026",
+    tags: ["Figma", "HTML", "CSS", "JavaScript"],
+    note: {
+      en: "A concept site for learning English in one connected flow.",
+      ja: "英語学習を一つの流れにまとめる、コンセプトサイト。",
+    },
+    media: { video: "/media/Integlish.mp4", poster: "/media/Integlish.jpg" },
+    links: [{ label: liveDemo, href: "https://nbtrmmy.github.io/integlish/" }],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "The idea came from my own experience of studying English, and from asking what an ideal learning flow would look like. Knowledge, practice and qualifications sit in one place.",
+          ja: "自分の英語学習の経験を振り返り、理想の学習の流れを考えたことから生まれた。知識、実践、資格を一つの場所にまとめている。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "I designed it in Figma, then built it with plain HTML, CSS and JavaScript, without a framework.",
+          ja: "Figmaでデザインし、フレームワークを使わずに、HTML、CSS、JavaScriptだけで実装した。",
+        },
+      },
+    ],
+  },
+  {
+    id: "akihabara",
+    title: { en: "A Walk and Akihabara Station", ja: "さんぽと秋葉原駅" },
+    year: "2026",
+    tags: ["After Effects"],
+    note: {
+      en: "Moving type for the excitement of stepping off the train.",
+      ja: "電車を降りる瞬間の高揚感を、文字の動きで表した。",
+    },
+    media: { video: "/media/Akihabara.mp4", poster: "/media/Akihabara.jpg" },
+    links: [],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "The Yamanote and Keihin-Tohoku lines run high above Akihabara, where the sky opens up between the buildings. To me, the thrill of stepping off the train there is a moment of freedom.",
+          ja: "秋葉原駅の山手線と京浜東北線は高いところを走り、ビルに囲まれながらも空がよく開けている。電車を降りて目的地に着いたときの高揚感を、自由な瞬間と捉えた。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "The motion takes its cues from the train announcement and the Yamanote Line departure melody. The type leaps out into the bright air of a city full of pop culture.",
+          ja: "電車のアナウンスと、山手線の発車メロディがモチーフ。ポップカルチャーに囲まれた街の明るい空気へ飛び出していく感じを、文字の動きにした。",
+        },
+      },
+    ],
+  },
+  {
+    id: "dontsuttatata",
+    title: { en: "Dontsuttatata", ja: "どんつったたた" },
+    year: "2024",
+    tags: ["After Effects", "GarageBand"],
+    note: {
+      en: "Rushing, stopping, swelling: a feeling in motion and sound. I made both.",
+      ja: "焦り、止まり、ふくらむ気持ちの緩急。映像も音も自作。",
+    },
+    media: {
+      video: "/media/Dontsuttatata.mp4",
+      poster: "/media/Dontsuttatata.jpg",
+    },
+    links: [
+      {
+        label: { en: "Watch with sound", ja: "音ありで見る" },
+        href: "https://www.youtube.com/watch?v=8nHvaicbL94",
+      },
+    ],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "The rise and fall of a mind caught in a fast rush of anxiety. It stops, speeds up, and suddenly grows.",
+          ja: "速い焦燥感の中で揺れる、気持ちの緩急を表した。止まったり、早まったり、急に大きくなったりする。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "Shapes fade away or rush at the screen to sharpen the contrast. Among the drums, one electronic beep of a different texture marks the moment when the mind freezes.",
+          ja: "フェードアウトさせたり、急に画面へ迫らせたりして、緩急の激しさを強調した。ドラムの中に「ピー」という質の違う電子音を入れ、頭の中が固まり、思考が止まった感じを表している。",
+        },
+      },
+    ],
+  },
+  {
+    id: "crossed-axis-crest",
+    title: { en: "Crossed Axis Crest", ja: "交軸紋" },
+    year: "2026",
+    tags: ["Illustrator"],
+    note: {
+      en: "A family crest that turns calligraphy brushstrokes into geometry.",
+      ja: "書の筆致を、幾何学的な形に組み直した家紋。",
+    },
+    media: { poster: "/media/Crest.jpg" },
+    links: [],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "This family crest embodies a family whose members maintain steadfast individual cores while honoring one another’s individuality and remaining deeply connected.",
+          ja: "家族一人ひとりが揺るぎない軸を持ちながら、互いの個性を尊重し、深く結びつく姿を表現した家紋。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "Inspired by the brushstrokes of Japanese calligraphy, the dense ink pools and sharp brush flicks are reinterpreted as geometric forms. Moreover, two organic axes intersect boldly at the center.",
+          ja: "書の筆致に着想を得て、力強い墨だまりと鋭いはねを幾何学的な形へと再構成した。また、二つの有機的な軸を中央で大胆に交差させた。",
+        },
+      },
+    ],
+    pictures: [
+      {
+        src: "/media/CrestSheet.jpg",
+        width: 1131,
+        height: 1600,
+        alt: {
+          en: "Presentation sheet with the crest, its concept and highlights",
+          ja: "家紋とコンセプト、工夫した点をまとめたシート",
+        },
+      },
+    ],
+  },
+  {
+    id: "fill-the-world",
+    title: same("Fill the World"),
+    year: "2026",
+    tags: ["Illustrator"],
+    note: {
+      en: "Sharp lettering over bursts of ink, for talent that won't be contained.",
+      ja: "尖った文字とインクのしぶきで、縛られない個性を表したロゴ。",
+    },
+    media: { poster: "/media/FillTheWorld.jpg" },
+    links: [],
+    sections: [
+      {
+        title: concept,
+        body: {
+          en: "Ink fills an empty space, the way each person's talent can fill the world. The sharp edges stand for what makes each of us stand out.",
+          ja: "何もない空間を、インクで満たしていく。文字の尖りは、一人ひとりの才能や個性を表している。",
+        },
+      },
+      {
+        title: highlights,
+        body: {
+          en: "Bold, angular lettering is cut out of bright splashes of ink, for a feeling of release. I drew it in both English and Japanese.",
+          ja: "太く角ばった文字を、カラフルなインクのしぶきから白く抜き、縛られない開放感を出した。英語版と日本語版の両方を制作した。",
+        },
+      },
+    ],
+    pictures: [
+      {
+        src: "/media/FillTheWorldKanji.jpg",
+        width: 1200,
+        height: 836,
+        alt: {
+          en: "Japanese version in color",
+          ja: "日本語版のロゴ（カラー）",
+        },
+      },
+      {
+        src: "/media/FillTheWorldMono.jpg",
+        width: 1200,
+        height: 836,
+        alt: { en: "Japanese version in black", ja: "日本語版のロゴ（白黒）" },
+      },
+    ],
+  },
+];
 
 export const ui = {
   selectedWorks: { en: "Selected Works", ja: "主な作品" },
-  playground: { en: "Playground", ja: "実験" },
+  playground: { en: "More Works", ja: "その他の作品" },
   contact: { en: "Contact", ja: "連絡先" },
   coreStack: { en: "Core Stack", ja: "使用技術" },
   background: { en: "Background", ja: "背景" },
